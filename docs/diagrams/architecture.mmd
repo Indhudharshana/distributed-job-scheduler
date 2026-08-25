@@ -1,0 +1,19 @@
+flowchart TB
+    Client["Client / Web Dashboard"] -->|HTTPS / WSS| API["Express API Gateway"]
+    API -->|Ingest Jobs / Query Stats| DB[("PostgreSQL (SSoT)")]
+    
+    subgraph Workers ["Distributed Worker Fleet"]
+        W1["Worker 1 (SKIP LOCKED)"]
+        W2["Worker 2 (SKIP LOCKED)"]
+    end
+
+    W1 -->|Atomic Claim & Execute| DB
+    W2 -->|Atomic Claim & Execute| DB
+    
+    subgraph Daemons ["Background Services"]
+        CronDaemon["Cron Dispatcher"]
+        ReaperDaemon["Stale Worker Reaper"]
+    end
+
+    CronDaemon -->|Enqueue Recurring Runs| DB
+    ReaperDaemon -->|Recover Orphaned Stalled Jobs| DB

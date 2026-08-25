@@ -1,0 +1,229 @@
+erDiagram
+    User ||--o{ OrganizationMember : "belongs to"
+    Organization ||--o{ OrganizationMember : "has"
+    Organization ||--o{ Project : "owns"
+    Project ||--o{ Queue : "configures"
+    Project ||--o{ RetryPolicy : "defines"
+    Project ||--o{ ScheduledJob : "defines"
+    Project ||--o{ JobBatch : "groups"
+    Project ||--o{ Job : "contains"
+    Queue ||--o{ Job : "queues"
+    Queue ||--o{ ScheduledJob : "triggers into"
+    Queue ||--o{ DeadLetterJob : "holds failed"
+    Queue }o--|| RetryPolicy : "applies default"
+    Job ||--o{ JobExecution : "records attempts"
+    Job ||--o{ JobRetry : "records retry history"
+    Job ||--o{ JobLog : "generates logs"
+    Job ||--o| DeadLetterJob : "routes to when exhausted"
+    Job ||--o| Job : "parent-child dependency"
+    JobBatch ||--o{ Job : "batches"
+    Worker ||--o{ WorkerHeartbeat : "emits telemetry"
+    Worker ||--o{ JobExecution : "executes"
+    Worker ||--o{ Job : "claims"
+    User ||--o| DeadLetterJob : "resolves"
+
+    User {
+        string id PK
+        string email UK
+        string passwordHash
+        string fullName
+        enum role "ADMIN | MEMBER | VIEWER"
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    Organization {
+        string id PK
+        string name
+        string slug UK
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    OrganizationMember {
+        string id PK
+        string organizationId FK
+        string userId FK
+        enum role "ADMIN | MEMBER | VIEWER"
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    Project {
+        string id PK
+        string organizationId FK
+        string name
+        string slug
+        string apiKeyHash UK
+        string description
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    RetryPolicy {
+        string id PK
+        string projectId FK
+        string name
+        enum strategy "FIXED | LINEAR | EXPONENTIAL"
+        int maxAttempts
+        int initialDelayMs
+        int maxDelayMs
+        float backoffFactor
+        boolean enableJitter
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    Queue {
+        string id PK
+        string projectId FK
+        string name
+        string description
+        int priority "1-100"
+        int concurrencyLimit
+        int rateLimitPerMinute
+        boolean isPaused
+        string retryPolicyId FK
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    Job {
+        string id PK
+        string projectId FK
+        string queueId FK
+        string name
+        string handlerType
+        enum status "QUEUED | SCHEDULED | CLAIMED | RUNNING | COMPLETED | FAILED | RETRY_WAITING | DEAD_LETTER | CANCELLED | TIMED_OUT"
+        int priority "1-100"
+        jsonb payload
+        jsonb result
+        jsonb errorDetails
+        string idempotencyKey
+        datetime nextRunAt
+        datetime claimedAt
+        datetime startedAt
+        datetime completedAt
+        int attemptCount
+        int maxAttempts
+        int timeoutMs
+        int version
+        string retryPolicyId FK
+        string claimedByWorkerId FK
+        string batchId FK
+        string scheduledJobId FK
+        string parentJobId FK
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    JobExecution {
+        string id PK
+        string jobId FK
+        string workerId FK
+        int attemptNumber
+        enum status "RUNNING | COMPLETED | FAILED | TIMED_OUT | CANCELLED"
+        datetime startedAt
+        datetime completedAt
+        int durationMs
+        jsonb errorDetails
+        bigint memoryUsageBytes
+        datetime createdAt
+    }
+
+    JobRetry {
+        string id PK
+        string jobId FK
+        string jobExecutionId FK
+        int attemptNumber
+        string retryPolicyId FK
+        enum strategy "FIXED | LINEAR | EXPONENTIAL"
+        int calculatedDelayMs
+        datetime scheduledAt
+        string reason
+        datetime createdAt
+    }
+
+    JobLog {
+        bigserial id PK
+        string jobExecutionId FK
+        string jobId FK
+        string workerId
+        enum level "DEBUG | INFO | WARN | ERROR"
+        string message
+        jsonb metadata
+        datetime timestamp
+    }
+
+    Worker {
+        string id PK
+        string hostname
+        string ipAddress
+        int processId
+        enum status "IDLE | ACTIVE | DRAINING | TERMINATED | DEAD"
+        int concurrencyLimit
+        int activeJobsCount
+        string[] queuesSubscribed
+        datetime startedAt
+        datetime lastHeartbeatAt
+        datetime stoppedAt
+        jsonb systemMetadata
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    WorkerHeartbeat {
+        string id PK
+        string workerId FK
+        float cpuUsagePercent
+        bigint memoryUsageBytes
+        int activeExecutionsCount
+        datetime timestamp
+    }
+
+    ScheduledJob {
+        string id PK
+        string projectId FK
+        string queueId FK
+        string name
+        string cronExpression
+        string timezone
+        string handlerType
+        jsonb payload
+        boolean isEnabled
+        datetime nextRunAt
+        datetime lastRunAt
+        int totalRuns
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    DeadLetterJob {
+        string id PK
+        string jobId FK UK
+        string queueId FK
+        jsonb originalError
+        int attemptsCount
+        jsonb payloadSnapshot
+        datetime failedAt
+        boolean isResolved
+        datetime resolvedAt
+        string resolvedByUserId FK
+        string resolutionNotes
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    JobBatch {
+        string id PK
+        string projectId FK
+        string name
+        int totalJobs
+        int pendingJobs
+        int runningJobs
+        int completedJobs
+        int failedJobs
+        enum status "PENDING | PROCESSING | COMPLETED | PARTIALLY_FAILED | FAILED"
+        datetime createdAt
+        datetime updatedAt
+    }

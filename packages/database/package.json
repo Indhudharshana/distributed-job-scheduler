@@ -1,0 +1,33 @@
+{
+  "name": "@scheduler/database",
+  "version": "1.0.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "generate": "prisma generate",
+    "migrate": "prisma migrate deploy",
+    "migrate:dev": "prisma migrate dev",
+    "seed": "tsx src/seed.ts",
+    "build": "prisma generate && tsc",
+    "typecheck": "tsc --noEmit",
+    "clean": "rimraf dist"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^6.19.3",
+    "@prisma/client": "^6.1.0",
+    "@scheduler/shared": "*",
+    "@types/pg": "^8.23.1",
+    "bcrypt": "^5.1.1",
+    "pg": "^8.23.0"
+  },
+  "devDependencies": {
+    "@scheduler/config": "*",
+    "@types/bcrypt": "^5.0.2",
+    "@types/node": "^22.10.2",
+    "prisma": "^6.1.0",
+    "rimraf": "^6.0.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

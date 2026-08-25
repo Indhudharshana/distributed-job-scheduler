@@ -1,0 +1,14 @@
+stateDiagram-v2
+    [*] --> SCHEDULED: Future runAt
+    [*] --> QUEUED: Immediate / runAt <= NOW()
+    SCHEDULED --> QUEUED: Time reached
+    QUEUED --> CLAIMED: Worker claimed (SKIP LOCKED)
+    CLAIMED --> RUNNING: Execution started
+    RUNNING --> COMPLETED: Success
+    RUNNING --> RETRYING: Failure & attempt < maxAttempts
+    RETRYING --> QUEUED: Backoff elapsed
+    RUNNING --> DEAD_LETTER: Failure & attempt >= maxAttempts
+    RUNNING --> CANCELLED: Abort signal
+    DEAD_LETTER --> QUEUED: Manual re-drive
+    COMPLETED --> [*]
+    CANCELLED --> [*]

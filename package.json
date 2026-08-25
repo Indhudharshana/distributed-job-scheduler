@@ -1,0 +1,40 @@
+{
+  "name": "distributed-job-scheduler",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production-grade Distributed Job Scheduler with PostgreSQL atomic locking",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace=@scheduler/api",
+    "dev:worker": "npm run dev --workspace=@scheduler/worker",
+    "dev:web": "npm run dev --workspace=@scheduler/web",
+    "dev": "npm run dev:api",
+    "build:packages": "npm run build --workspace=@scheduler/shared && npm run build --workspace=@scheduler/database",
+    "build:apps": "npm run build --workspace=@scheduler/api && npm run build --workspace=@scheduler/worker && npm run build --workspace=@scheduler/web",
+    "build": "npm run build:packages && npm run build:apps",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "prisma:generate": "npm run generate --workspace=@scheduler/database",
+    "prisma:migrate": "npm run migrate --workspace=@scheduler/database",
+    "prisma:seed": "npm run seed --workspace=@scheduler/database"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "embedded-postgres": "^18.4.0-beta.17",
+    "pg-mem": "^3.0.14",
+    "pg-server": "^0.1.8",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}
